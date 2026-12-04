@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Payment History - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* ================= PAGE ================= */
+
+        .payment-page {
+            width: 100%;
+        }
+
+
+        /* ================= SUMMARY ================= */
+
+        .payment-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .payment-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            transition: 0.25s;
+        }
+
+        .payment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 28px rgba(31, 41, 55, 0.10);
+        }
+
+        .payment-card-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            margin-bottom: 12px;
+            background: #eef2ff;
+        }
+
+        .payment-card h4 {
+            margin: 0 0 5px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .payment-card h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 25px;
+        }
+
+
+        /* ================= MAIN CARD ================= */
+
+        .payment-history-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            overflow: hidden;
+        }
+
+
+        /* ================= TOOLBAR ================= */
+
+        .payment-toolbar {
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .payment-title h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 21px;
+        }
+
+        .payment-title p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+
+        /* ================= SEARCH ================= */
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 270px;
+            padding: 11px 14px 11px 40px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+
+        /* ================= FILTER ================= */
+
+        .payment-filter {
+            padding: 11px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            outline: none;
+            font-size: 14px;
+        }
+
+
+        /* ================= TABLE ================= */
+
+        .payment-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .payment-table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        .payment-table thead th {
+            padding: 15px 14px;
+            background: #20263f;
+            color: #ffffff;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .payment-table tbody td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .payment-table tbody tr {
+            transition: 0.2s;
+        }
+
+        .payment-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+
+        /* ================= IDS ================= */
+
+        .payment-id {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .sale-id {
+            font-weight: 700;
+            color: #475569;
+        }
+
+
+        /* ================= CUSTOMER ================= */
+
+        .customer-name {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+
+        /* ================= AMOUNT ================= */
+
+        .amount {
+            color: #15803d;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+
+        /* ================= DATE ================= */
+
+        .payment-date {
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+
+        /* ================= PAYMENT BADGES ================= */
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cash {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .upi {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .card {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .debit {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .default {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+
+        /* ================= NO RESULTS ================= */
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 45px;
+            color: #64748b;
+        }
+
+
+        /* ================= EMPTY ================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #334155;
+            font-size: 20px;
+        }
+
+        .empty-state p {
+            margin: 0 0 20px;
+            font-size: 14px;
+        }
+
+        .sale-btn {
+            display: inline-flex;
+            padding: 11px 17px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+
+        /* ================= FOOTER BUTTON ================= */
+
+        .back-section {
+            margin-top: 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 11px 17px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e1e5ed;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            background: #f8fafc;
+        }
+
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .payment-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+
+        @media (max-width: 750px) {
+
+            .payment-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .search-box,
+            .search-box input {
+                width: 100%;
+            }
+
+            .payment-filter {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}"
+               class="active">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    💳 Payment History
+                </h1>
+
+                <p>
+                    View and track all customer payment transactions.
+                </p>
+
+            </div>
+
+
+            <div class="admin">
+
+                👤 {{ session["username"] }}
+
+            </div>
+
+        </header>
+
+
+        <div class="payment-page">
+
+
+            <!-- ================= SUMMARY ================= -->
+
+            <section class="payment-summary">
+
+
+                <!-- TOTAL -->
+
+                <div class="payment-card">
+
+                    <div class="payment-card-icon">
+                        💰
+                    </div>
+
+                    <h4>
+                        Total Payments
+                    </h4>
+
+                    <h2>
+                        ₹{{ "%.2f"|format(total_payment or 0) }}
+                    </h2>
+
+                </div>
+
+
+                <!-- CASH -->
+
+                <div class="payment-card">
+
+                    <div class="payment-card-icon">
+                        💵
+                    </div>
+
+                    <h4>
+                        Cash Payments
+                    </h4>
+
+                    <h2>
+                        ₹{{ "%.2f"|format(cash_total or 0) }}
+                    </h2>
+
+                </div>
+
+
+                <!-- UPI -->
+
+                <div class="payment-card">
+
+                    <div class="payment-card-icon">
+                        📱
+                    </div>
+
+                    <h4>
+                        UPI Payments
+                    </h4>
+
+                    <h2>
+                        ₹{{ "%.2f"|format(upi_total or 0) }}
+                    </h2>
+
+                </div>
+
+
+                <!-- CARD -->
+
+                <div class="payment-card">
+
+                    <div class="payment-card-icon">
+                        💳
+                    </div>
+
+                    <h4>
+                        Card Payments
+                    </h4>
+
+                    <h2>
+                        ₹{{ "%.2f"|format(card_total or 0) }}
+                    </h2>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- ================= PAYMENT HISTORY ================= -->
+
+            <section class="payment-history-card">
+
+
+                <div class="payment-toolbar">
+
+
+                    <div class="payment-title">
+
+                        <h2>
+                            💳 Payment Transactions
+                        </h2>
+
+                        <p>
+                            Search and filter all recorded payments.
+                        </p>
+
+                    </div>
+
+
+                    <div class="toolbar-actions">
+
+
+                        <div class="search-box">
+
+                            <span class="search-icon">
+                                🔍
+                            </span>
+
+                            <input
+                                type="text"
+                                id="paymentSearch"
+                                placeholder="Search customer or ID..."
+                                autocomplete="off">
+
+                        </div>
+
+
+                        <select
+                            id="paymentFilter"
+                            class="payment-filter">
+
+                            <option value="ALL">
+                                All Payments
+                            </option>
+
+                            <option value="Cash">
+                                💵 Cash
+                            </option>
+
+                            <option value="UPI">
+                                📱 UPI
+                            </option>
+
+                            <option value="Card">
+                                💳 Card
+                            </option>
+
+                            <option value="Debit">
+                                📒 Debit
+                            </option>
+
+                        </select>
+
+
+                    </div>
+
+                </div>
+
+
+                {% if payments %}
+
+
+                <div class="payment-table-wrapper">
+
+
+                    <table class="payment-table">
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Payment ID
+                                </th>
+
+                                <th>
+                                    Sale ID
+                                </th>
+
+                                <th>
+                                    Date & Time
+                                </th>
+
+                                <th>
+                                    Customer
+                                </th>
+
+                                <th>
+                                    Amount
+                                </th>
+
+                                <th>
+                                    Payment Type
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="paymentTableBody">
+
+
+                        {% for payment in payments %}
+
+
+                            <tr class="payment-row"
+                                data-type="{{ payment['payment_type'] or '' }}">
+
+
+                                <td>
+
+                                    <span class="payment-id">
+
+                                        #{{ payment["id"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="sale-id">
+
+                                        #{{ payment["sale_id"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="payment-date">
+
+                                        🕒 {{ payment["payment_date"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="customer-name">
+
+                                        {{ payment["customer_name"]
+                                           or "Walk-in Customer" }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="amount">
+
+                                        ₹{{ "%.2f"|format(
+                                            payment["amount"] or 0
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+
+                                    {% if payment["payment_type"] == "Cash" %}
+
+                                        <span class="type-badge cash">
+                                            💵 Cash
+                                        </span>
+
+                                    {% elif payment["payment_type"] == "UPI" %}
+
+                                        <span class="type-badge upi">
+                                            📱 UPI
+                                        </span>
+
+                                    {% elif payment["payment_type"] == "Card" %}
+
+                                        <span class="type-badge card">
+                                            💳 Card
+                                        </span>
+
+                                    {% elif payment["payment_type"] == "Debit" %}
+
+                                        <span class="type-badge debit">
+                                            📒 Debit
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="type-badge default">
+                                            {{ payment["payment_type"] or "Unknown" }}
+                                        </span>
+
+                                    {% endif %}
+
+
+                                </td>
+
+
+                            </tr>
+
+
+                        {% endfor %}
+
+
+                        </tbody>
+
+                    </table>
+
+
+                    <div id="noResults"
+                         class="no-results">
+
+                        🔍 No matching payment transactions found.
+
+                    </div>
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        💳
+                    </div>
+
+                    <h3>
+                        No Payment Transactions Found
+                    </h3>
+
+                    <p>
+                        Create a sale to generate a payment record.
+                    </p>
+
+                    <a href="{{ url_for('sales') }}"
+                       class="sale-btn">
+
+                        ➕ Create New Sale
+
+                    </a>
+
+                </div>
+
+
+                {% endif %}
+
+
+            </section>
+
+
+            <!-- ================= BACK ================= -->
+
+            <div class="back-section">
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="back-btn">
+
+                    ← Back to Dashboard
+
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    const searchInput =
+        document.getElementById("paymentSearch");
+
+    const paymentFilter =
+        document.getElementById("paymentFilter");
+
+    const rows =
+        document.querySelectorAll(".payment-row");
+
+    const noResults =
+        document.getElementById("noResults");
+
+
+    function filterPayments() {
+
+        if (!searchInput || !paymentFilter) {
+            return;
+        }
+
+
+        const searchText =
+            searchInput.value
+                .trim()
+                .toLowerCase();
+
+
+        const selectedType =
+            paymentFilter.value;
+
+
+        let visibleRows = 0;
+
+
+        rows.forEach(function(row) {
+
+            const rowText =
+                row.innerText.toLowerCase();
+
+            const paymentType =
+                row.dataset.type;
+
+
+            const matchesSearch =
+                rowText.includes(searchText);
+
+
+            const matchesType =
+                selectedType === "ALL" ||
+                paymentType === selectedType;
+
+
+            if (matchesSearch && matchesType) {
+
+                row.style.display = "";
+
+                visibleRows++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+
+        if (noResults) {
+
+            if (visibleRows === 0 && rows.length > 0) {
+
+                noResults.style.display = "block";
+
+            } else {
+
+                noResults.style.display = "none";
+
+            }
+
+        }
+
+    }
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            "input",
+            filterPayments
+        );
+
+    }
+
+
+    if (paymentFilter) {
+
+        paymentFilter.addEventListener(
+            "change",
+            filterPayments
+        );
+
+    }
+
+</script>
+
+
+</body>
+
+</html>

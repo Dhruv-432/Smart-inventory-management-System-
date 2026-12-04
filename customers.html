@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customers - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .customer-page {
+            width: 100%;
+        }
+
+        .customer-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+            transition: 0.25s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 32px rgba(31, 41, 55, 0.12);
+        }
+
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 14px;
+            background: #eef2ff;
+        }
+
+        .summary-card h4 {
+            margin: 0 0 8px;
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .summary-card h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 28px;
+        }
+
+        .customer-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .toolbar-title h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 24px;
+        }
+
+        .toolbar-title p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 260px;
+            padding: 12px 15px 12px 42px;
+            border: 1px solid #dfe3ec;
+            border-radius: 11px;
+            outline: none;
+            font-size: 14px;
+            background: #ffffff;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        .add-customer-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 18px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff !important;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.25s ease;
+            box-shadow: 0 7px 18px rgba(102, 126, 234, 0.22);
+        }
+
+        .add-customer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 24px rgba(102, 126, 234, 0.32);
+        }
+
+        .customer-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+        }
+
+        .table-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #edf0f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header strong {
+            color: #1e293b;
+            font-size: 15px;
+        }
+
+        .customer-count {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .customer-table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+        }
+
+        .customer-table th {
+            background: #20263f;
+            color: #ffffff;
+            padding: 15px 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .customer-table td {
+            padding: 16px 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .customer-table tbody tr {
+            transition: 0.2s ease;
+        }
+
+        .customer-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+        .customer-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .customer-id {
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .customer-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .customer-name {
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .customer-mobile {
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .customer-address {
+            max-width: 250px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .amount {
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .debit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: #fff7ed;
+            color: #c2410c;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .credit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            background: #ecfdf5;
+            color: #15803d;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            color: #ef4444 !important;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            transition: 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background: #fee2e2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .empty-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #1e293b;
+        }
+
+        .empty-state p {
+            margin: 0 0 20px;
+            color: #64748b;
+        }
+
+        .info-card {
+            margin-top: 22px;
+            padding: 22px;
+            border-radius: 18px;
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.06);
+        }
+
+        .info-card h3 {
+            margin: 0 0 12px;
+            color: #172033;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            padding: 15px;
+            border-radius: 12px;
+            background: #f8f9ff;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+
+        .no-search-results {
+            display: none;
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        @media (max-width: 900px) {
+            .customer-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .add-customer-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}" class="active">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h1>Customer Management</h1>
+
+                <p>
+                    Manage customers, purchases, debit and credit accounts.
+                </p>
+            </div>
+
+            <div class="admin">
+                👤 {{ session["username"] }}
+            </div>
+
+        </header>
+
+
+        <div class="customer-page">
+
+            <!-- SUMMARY -->
+            <section class="customer-summary">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        👥
+                    </div>
+
+                    <h4>Total Customers</h4>
+
+                    <h2>
+                        {{ customers|length }}
+                    </h2>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        💰
+                    </div>
+
+                    <h4>Total Customer Purchases</h4>
+
+                    <h2>
+                        ₹{{
+                            "%.2f"|format(
+                                customers|sum(attribute="total_purchase")
+                            )
+                        }}
+                    </h2>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🔴
+                    </div>
+
+                    <h4>Total Outstanding Debit</h4>
+
+                    <h2>
+                        ₹{{
+                            "%.2f"|format(
+                                customers|sum(attribute="debit")
+                            )
+                        }}
+                    </h2>
+
+                </div>
+
+            </section>
+
+
+            <!-- TOOLBAR -->
+            <div class="customer-toolbar">
+
+                <div class="toolbar-title">
+
+                    <h2>
+                        👥 Customer List
+                    </h2>
+
+                    <p>
+                        Search and manage registered grocery customers.
+                    </p>
+
+                </div>
+
+
+                <div class="toolbar-actions">
+
+                    <div class="search-box">
+
+                        <span class="search-icon">
+                            🔍
+                        </span>
+
+                        <input
+                            type="text"
+                            id="customerSearch"
+                            placeholder="Search customer, mobile..."
+                            autocomplete="off">
+
+                    </div>
+
+
+                    <a href="{{ url_for('add_customer') }}"
+                       class="add-customer-btn">
+
+                        ➕ Add Customer
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- CUSTOMER TABLE -->
+            <section class="customer-card">
+
+                <div class="table-header">
+
+                    <strong>
+                        Registered Customers
+                    </strong>
+
+                    <span class="customer-count"
+                          id="customerCount">
+
+                        {{ customers|length }} Customers
+
+                    </span>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table class="customer-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+
+                                <th>Customer</th>
+
+                                <th>Mobile</th>
+
+                                <th>Address</th>
+
+                                <th>Total Purchase</th>
+
+                                <th>Debit</th>
+
+                                <th>Credit</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="customerTableBody">
+
+                        {% for customer in customers %}
+
+                            <tr class="customer-row">
+
+                                <td>
+                                    <span class="customer-id">
+                                        #{{ customer["id"] }}
+                                    </span>
+                                </td>
+
+
+                                <td>
+
+                                    <div class="customer-profile">
+
+                                        <div class="avatar">
+                                            {{ customer["customer_name"][0]|upper }}
+                                        </div>
+
+                                        <span class="customer-name">
+                                            {{ customer["customer_name"] }}
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="customer-mobile">
+                                        📱 {{ customer["mobile"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <div class="customer-address">
+                                        {{ customer["address"] or "Not Provided" }}
+                                    </div>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="amount">
+                                        ₹{{
+                                            "%.2f"|format(
+                                                customer["total_purchase"] or 0
+                                            )
+                                        }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="debit-badge">
+                                        🔴 ₹{{
+                                            "%.2f"|format(
+                                                customer["debit"] or 0
+                                            )
+                                        }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="credit-badge">
+                                        🟢 ₹{{
+                                            "%.2f"|format(
+                                                customer["credit"] or 0
+                                            )
+                                        }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <a
+                                        href="{{ url_for(
+                                            'delete_customer',
+                                            customer_id=customer['id']
+                                        ) }}"
+                                        class="delete-btn"
+                                        onclick="return confirm('Are you sure you want to delete this customer?');">
+
+                                        🗑️ Delete
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="8">
+
+                                    <div class="empty-state">
+
+                                        <div class="empty-icon">
+                                            👥
+                                        </div>
+
+                                        <h3>
+                                            No Customers Added
+                                        </h3>
+
+                                        <p>
+                                            Start by adding your first grocery store customer.
+                                        </p>
+
+                                        <a
+                                            href="{{ url_for('add_customer') }}"
+                                            class="add-customer-btn">
+
+                                            ➕ Add First Customer
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+
+                    <div class="no-search-results"
+                         id="noSearchResults">
+
+                        🔍 No matching customers found.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- INFORMATION -->
+            <section class="info-card">
+
+                <h3>
+                    💡 Customer Account Information
+                </h3>
+
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+
+                        <strong>💰 Total Purchase</strong>
+
+                        Total value of purchases made by the customer.
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <strong>🔴 Debit</strong>
+
+                        Amount currently pending from the customer.
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <strong>🟢 Credit</strong>
+
+                        Amount paid or credited to the customer's account.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    const searchInput =
+        document.getElementById("customerSearch");
+
+    const rows =
+        document.querySelectorAll(".customer-row");
+
+    const customerCount =
+        document.getElementById("customerCount");
+
+    const noResults =
+        document.getElementById("noSearchResults");
+
+
+    searchInput.addEventListener("input", function () {
+
+        const searchText =
+            this.value.trim().toLowerCase();
+
+        let visibleCount = 0;
+
+
+        rows.forEach(function (row) {
+
+            const rowText =
+                row.innerText.toLowerCase();
+
+            if (rowText.includes(searchText)) {
+
+                row.style.display = "";
+
+                visibleCount++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+
+        if (searchText === "") {
+
+            customerCount.textContent =
+                rows.length + " Customers";
+
+        } else {
+
+            customerCount.textContent =
+                visibleCount + " Matching Customers";
+
+        }
+
+
+        if (visibleCount === 0 && rows.length > 0) {
+
+            noResults.style.display = "block";
+
+        } else {
+
+            noResults.style.display = "none";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

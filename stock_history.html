@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock History - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .history-page {
+            width: 100%;
+        }
+
+        /* ================= SUMMARY ================= */
+
+        .history-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+            transition: 0.25s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .summary-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: #eef2ff;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h4 {
+            margin: 0 0 7px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .summary-card h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 27px;
+        }
+
+        /* ================= TOOLBAR ================= */
+
+        .history-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+        }
+
+        .history-toolbar {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .history-title h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 22px;
+        }
+
+        .history-title p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 260px;
+            padding: 11px 14px 11px 40px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .filter-select {
+            padding: 11px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            outline: none;
+            font-size: 14px;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        .history-table th {
+            background: #20263f;
+            color: #ffffff;
+            padding: 15px 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .history-table td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .history-table tbody tr {
+            transition: 0.2s ease;
+        }
+
+        .history-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+        .transaction-id {
+            color: #667eea;
+            font-weight: 800;
+        }
+
+        .product-name {
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .quantity {
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .date-time {
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        /* ================= BADGES ================= */
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .stock-in {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .stock-out {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* ================= NOTE ================= */
+
+        .note-text {
+            color: #64748b;
+            max-width: 250px;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 20px;
+        }
+
+        .empty-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #1e293b;
+        }
+
+        .empty-state p {
+            margin: 0 0 20px;
+            color: #64748b;
+        }
+
+        .stock-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 17px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff !important;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .history-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .history-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box,
+            .search-box input {
+                width: 100%;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}"
+               class="active">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    Stock History
+                </h1>
+
+                <p>
+                    Track every stock IN and stock OUT transaction.
+                </p>
+
+            </div>
+
+
+            <div class="admin">
+
+                👤 {{ session["username"] }}
+
+            </div>
+
+        </header>
+
+
+        <div class="history-page">
+
+
+            <!-- ================= SUMMARY ================= -->
+
+            <section class="history-summary">
+
+
+                <!-- TOTAL -->
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        📋
+                    </div>
+
+                    <h4>
+                        Total Transactions
+                    </h4>
+
+                    <h2>
+                        {{ stock_history|length }}
+                    </h2>
+
+                </div>
+
+
+                <!-- STOCK IN -->
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        📥
+                    </div>
+
+                    <h4>
+                        Stock IN
+                    </h4>
+
+                    <h2>
+
+                        {{
+                            stock_history
+                            |selectattr(
+                                "transaction_type",
+                                "equalto",
+                                "IN"
+                            )
+                            |list
+                            |length
+                        }}
+
+                    </h2>
+
+                </div>
+
+
+                <!-- STOCK OUT -->
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        📤
+                    </div>
+
+                    <h4>
+                        Stock OUT
+                    </h4>
+
+                    <h2>
+
+                        {{
+                            stock_history
+                            |selectattr(
+                                "transaction_type",
+                                "equalto",
+                                "OUT"
+                            )
+                            |list
+                            |length
+                        }}
+
+                    </h2>
+
+                </div>
+
+
+                <!-- UNITS -->
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        📦
+                    </div>
+
+                    <h4>
+                        Total Units Moved
+                    </h4>
+
+                    <h2>
+
+                        {{
+                            stock_history
+                            |map(attribute="quantity")
+                            |sum
+                        }}
+
+                    </h2>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= HISTORY CARD ================= -->
+
+            <section class="history-card">
+
+
+                <div class="history-toolbar">
+
+
+                    <div class="history-title">
+
+                        <h2>
+                            📜 Inventory Transactions
+                        </h2>
+
+                        <p>
+                            Complete record of inventory movement.
+                        </p>
+
+                    </div>
+
+
+                    <div class="toolbar-actions">
+
+
+                        <!-- SEARCH -->
+
+                        <div class="search-box">
+
+                            <span class="search-icon">
+                                🔍
+                            </span>
+
+                            <input
+                                type="text"
+                                id="historySearch"
+                                placeholder="Search product..."
+                                autocomplete="off">
+
+                        </div>
+
+
+                        <!-- FILTER -->
+
+                        <select id="typeFilter"
+                                class="filter-select">
+
+                            <option value="ALL">
+                                All Transactions
+                            </option>
+
+                            <option value="IN">
+                                📥 Stock IN
+                            </option>
+
+                            <option value="OUT">
+                                📤 Stock OUT
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                {% if stock_history %}
+
+
+                <div class="table-wrapper">
+
+                    <table class="history-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    ID
+                                </th>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Transaction
+                                </th>
+
+                                <th>
+                                    Quantity
+                                </th>
+
+                                <th>
+                                    Date & Time
+                                </th>
+
+                                <th>
+                                    Note
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="historyTableBody">
+
+
+                        {% for item in stock_history %}
+
+                            <tr class="history-row"
+                                data-type="{{ item['transaction_type'] }}">
+
+                                <td>
+
+                                    <span class="transaction-id">
+                                        #{{ item["id"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="product-name">
+                                        {{ item["product_name"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if item["transaction_type"] == "IN" %}
+
+                                        <span class="type-badge stock-in">
+                                            📥 STOCK IN
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="type-badge stock-out">
+                                            📤 STOCK OUT
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="quantity">
+
+                                        {% if item["transaction_type"] == "IN" %}
+                                            +{{ item["quantity"] }}
+                                        {% else %}
+                                            -{{ item["quantity"] }}
+                                        {% endif %}
+
+                                    </span>
+
+                                    units
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="date-time">
+                                        🕒 {{ item["transaction_date"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="note-text">
+
+                                        {{ item["note"] or "—" }}
+
+                                    </span>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+
+                        </tbody>
+
+                    </table>
+
+
+                    <div class="no-results"
+                         id="noResults">
+
+                        🔍 No matching transactions found.
+
+                    </div>
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📭
+                    </div>
+
+                    <h3>
+                        No Stock Transactions Found
+                    </h3>
+
+                    <p>
+                        Stock IN and OUT transactions will appear here.
+                    </p>
+
+                    <a href="{{ url_for('stock') }}"
+                       class="stock-btn">
+
+                        📦 Go to Stock Management
+
+                    </a>
+
+                </div>
+
+
+                {% endif %}
+
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+    const searchInput =
+        document.getElementById("historySearch");
+
+    const typeFilter =
+        document.getElementById("typeFilter");
+
+    const rows =
+        document.querySelectorAll(".history-row");
+
+    const noResults =
+        document.getElementById("noResults");
+
+
+    function filterHistory() {
+
+        const searchText =
+            searchInput.value.trim().toLowerCase();
+
+        const selectedType =
+            typeFilter.value;
+
+        let visibleRows = 0;
+
+
+        rows.forEach(function(row) {
+
+            const rowText =
+                row.innerText.toLowerCase();
+
+            const rowType =
+                row.dataset.type;
+
+
+            const matchesSearch =
+                rowText.includes(searchText);
+
+            const matchesType =
+                selectedType === "ALL" ||
+                rowType === selectedType;
+
+
+            if (matchesSearch && matchesType) {
+
+                row.style.display = "";
+
+                visibleRows++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+
+        if (visibleRows === 0 && rows.length > 0) {
+
+            noResults.style.display = "block";
+
+        } else {
+
+            noResults.style.display = "none";
+
+        }
+
+    }
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener(
+            "input",
+            filterHistory
+        );
+
+    }
+
+
+    if (typeFilter) {
+
+        typeFilter.addEventListener(
+            "change",
+            filterHistory
+        );
+
+    }
+
+</script>
+
+
+</body>
+
+</html>

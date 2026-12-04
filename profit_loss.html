@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profit & Loss - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* ================= SUMMARY ================= */
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .report-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            transition: 0.25s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 28px rgba(31, 41, 55, 0.10);
+        }
+
+        .report-card .icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            background: #eef2ff;
+            margin-bottom: 12px;
+        }
+
+        .report-card h3 {
+            margin: 0 0 7px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .report-card .value {
+            margin: 0;
+            font-size: 25px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .revenue {
+            color: #2563eb !important;
+        }
+
+        .cost {
+            color: #dc2626 !important;
+        }
+
+        .profit {
+            color: #15803d !important;
+        }
+
+        .margin {
+            color: #7c3aed !important;
+        }
+
+        /* ================= REPORT BOX ================= */
+
+        .report-section {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .report-header {
+            padding: 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .report-header h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 21px;
+        }
+
+        .report-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* ================= FILTER ================= */
+
+        .filter-box {
+            padding: 20px 22px;
+            background: #fafbff;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .filter-title {
+            margin: 0 0 15px;
+            color: #172033;
+            font-size: 16px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .field input {
+            padding: 11px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #334155;
+            background: #ffffff;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .filter-btn,
+        .clear-btn,
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 17px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-btn {
+            border: 0;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff;
+        }
+
+        .filter-btn:hover {
+            opacity: 0.92;
+        }
+
+        .clear-btn {
+            border: 1px solid #dfe3ec;
+            background: #ffffff;
+            color: #475569;
+        }
+
+        .clear-btn:hover {
+            background: #f8fafc;
+        }
+
+        /* ================= DOWNLOAD ================= */
+
+        .report-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 18px 22px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .download-btn {
+            background: #15803d;
+            color: #ffffff;
+        }
+
+        .download-btn:hover {
+            background: #166534;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .profit-table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+        }
+
+        .profit-table th {
+            background: #20263f;
+            color: #ffffff;
+            padding: 14px;
+            text-align: center;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .profit-table td {
+            padding: 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 13px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .profit-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+        /* ================= PRODUCT ================= */
+
+        .product-name {
+            font-weight: 700;
+            color: #1e293b;
+            text-align: left !important;
+        }
+
+        .customer-name {
+            color: #475569;
+        }
+
+        .product-code {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 7px;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .sale-id {
+            font-weight: 800;
+            color: #475569;
+        }
+
+        .quantity {
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .price {
+            color: #475569;
+        }
+
+        .selling-price {
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        .revenue-cell {
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        .cost-cell {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        /* ================= PROFIT ================= */
+
+        .profit-positive {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 800;
+        }
+
+        .profit-negative {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-weight: 800;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #334155;
+        }
+
+        .empty-state p {
+            margin: 0;
+        }
+
+        /* ================= BACK ================= */
+
+        .back-section {
+            padding: 20px 22px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 11px 17px;
+            background: #ffffff;
+            border: 1px solid #dfe3ec;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            background: #f8fafc;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1050px) {
+
+            .report-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .field,
+            .field input,
+            .filter-btn,
+            .clear-btn {
+                width: 100%;
+            }
+
+            .report-actions {
+                padding: 15px;
+            }
+
+            .download-btn {
+                width: 100%;
+            }
+
+        }
+
+        /* ================= PRINT ================= */
+
+        @media print {
+
+            .sidebar,
+            .topbar,
+            .filter-box,
+            .report-actions,
+            .back-section {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0;
+            }
+
+            .report-card,
+            .report-section {
+                box-shadow: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}"
+               class="active">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    💹 Profit & Loss
+                </h1>
+
+                <p>
+                    Analyze store revenue, cost and profitability.
+                </p>
+
+            </div>
+
+
+            <div class="admin">
+
+                👤 {{ session["username"] }}
+
+            </div>
+
+        </header>
+
+
+        <section class="section">
+
+
+            <!-- ================= SUMMARY CARDS ================= -->
+
+            <div class="report-grid">
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        🧾
+                    </div>
+
+                    <h3>
+                        Total Sales
+                    </h3>
+
+                    <div class="value">
+                        {{ total_sales or 0 }}
+                    </div>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        📦
+                    </div>
+
+                    <h3>
+                        Total Items Sold
+                    </h3>
+
+                    <div class="value">
+                        {{ total_items or 0 }}
+                    </div>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        💰
+                    </div>
+
+                    <h3>
+                        Total Revenue
+                    </h3>
+
+                    <div class="value revenue">
+                        ₹{{ "%.2f"|format(total_revenue or 0) }}
+                    </div>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        💸
+                    </div>
+
+                    <h3>
+                        Total Cost
+                    </h3>
+
+                    <div class="value cost">
+                        ₹{{ "%.2f"|format(total_cost or 0) }}
+                    </div>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        📈
+                    </div>
+
+                    <h3>
+                        Net Profit
+                    </h3>
+
+                    <div class="value profit">
+                        ₹{{ "%.2f"|format(net_profit or 0) }}
+                    </div>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        📊
+                    </div>
+
+                    <h3>
+                        Profit Margin
+                    </h3>
+
+                    <div class="value margin">
+                        {{ "%.2f"|format(profit_margin or 0) }}%
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- ================= FILTER ================= -->
+
+            <div class="report-section">
+
+
+                <div class="filter-box">
+
+                    <h2 class="filter-title">
+                        📅 Filter Profit & Loss Report
+                    </h2>
+
+
+                    <form
+                        method="GET"
+                        action="{{ url_for('profit_loss') }}">
+
+
+                        <div class="filters">
+
+
+                            <div class="field">
+
+                                <label>
+                                    From Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="from_date"
+                                    value="{{ from_date }}">
+
+                            </div>
+
+
+                            <div class="field">
+
+                                <label>
+                                    To Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="to_date"
+                                    value="{{ to_date }}">
+
+                            </div>
+
+
+                            <button
+                                type="submit"
+                                class="filter-btn">
+
+                                🔍 Apply Filter
+
+                            </button>
+
+
+                            <a
+                                href="{{ url_for('profit_loss') }}"
+                                class="clear-btn">
+
+                                ✕ Clear
+
+                            </a>
+
+
+                        </div>
+
+
+                    </form>
+
+
+                </div>
+
+
+                <!-- DOWNLOAD -->
+
+                <div class="report-actions">
+
+                    <a
+                        href="{{ url_for(
+                            'download_profit_loss',
+                            from_date=from_date,
+                            to_date=to_date
+                        ) }}"
+                        class="download-btn">
+
+                        📥 Download Excel
+
+                    </a>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- ================= SALES DETAILS ================= -->
+
+            <div class="report-section">
+
+
+                <div class="report-header">
+
+                    <h2>
+                        📋 Product-wise Profit & Loss
+                    </h2>
+
+                    <p>
+                        Detailed revenue, cost and profit generated from every sale.
+                    </p>
+
+                </div>
+
+
+                {% if sales %}
+
+
+                <div class="table-container">
+
+
+                    <table class="profit-table">
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Sale ID
+                                </th>
+
+                                <th>
+                                    Date
+                                </th>
+
+                                <th>
+                                    Customer
+                                </th>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Code
+                                </th>
+
+                                <th>
+                                    Qty
+                                </th>
+
+                                <th>
+                                    Purchase Price
+                                </th>
+
+                                <th>
+                                    Selling Price
+                                </th>
+
+                                <th>
+                                    Revenue
+                                </th>
+
+                                <th>
+                                    Cost
+                                </th>
+
+                                <th>
+                                    Profit
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        {% for sale in sales %}
+
+
+                            <tr>
+
+
+                                <td>
+
+                                    <span class="sale-id">
+                                        #{{ sale["id"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+                                    {{ sale["sale_date"] }}
+                                </td>
+
+
+                                <td>
+
+                                    <span class="customer-name">
+                                        {{ sale["customer_name"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td class="product-name">
+
+                                    {{ sale["product_name"] }}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="product-code">
+                                        {{ sale["product_code"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="quantity">
+                                        {{ sale["quantity"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="price">
+                                        ₹{{ "%.2f"|format(
+                                            sale["purchase_price"] or 0
+                                        ) }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="selling-price">
+                                        ₹{{ "%.2f"|format(
+                                            sale["selling_price"] or 0
+                                        ) }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="revenue-cell">
+                                        ₹{{ "%.2f"|format(
+                                            sale["total_amount"] or 0
+                                        ) }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="cost-cell">
+                                        ₹{{ "%.2f"|format(
+                                            sale["total_cost"] or 0
+                                        ) }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+
+                                    {% if sale["profit"] >= 0 %}
+
+                                        <span class="profit-positive">
+
+                                            +₹{{ "%.2f"|format(
+                                                sale["profit"] or 0
+                                            ) }}
+
+                                        </span>
+
+
+                                    {% else %}
+
+                                        <span class="profit-negative">
+
+                                            -₹{{ "%.2f"|format(
+                                                (sale["profit"] or 0)|abs
+                                            ) }}
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                </td>
+
+
+                            </tr>
+
+
+                        {% endfor %}
+
+
+                        </tbody>
+
+
+                    </table>
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📭
+                    </div>
+
+                    <h3>
+                        No Sales Data Found
+                    </h3>
+
+                    <p>
+                        No sales are available for the selected date range.
+                    </p>
+
+                </div>
+
+
+                {% endif %}
+
+
+                <div class="back-section">
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="back-btn">
+
+                        ← Back to Dashboard
+
+                    </a>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

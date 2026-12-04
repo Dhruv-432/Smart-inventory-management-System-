@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Inventory Management System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="login-box">
+
+            <div class="logo">
+                🛒
+            </div>
+
+            <h1>Smart Inventory</h1>
+            <p class="subtitle">Grocery Store Management System</p>
+  {% if error %}
+    <p style="color: red; margin-bottom: 15px;">
+        {{ error }}
+    </p>
+ {% endif %}
+            <form method="POST" action="/">
+
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text"
+                            name="username"
+                              placeholder="Enter username"
+                             required>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password"
+                        name="password"
+                        placeholder="Enter password"
+                        required>
+                </div>
+
+                <button type="submit">
+                    Login
+                </button>
+
+            </form>
+
+            <p class="footer-text">
+                Excel Based Inventory Management System
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

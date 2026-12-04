@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Management - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .stock-page {
+            width: 100%;
+        }
+
+        /* SUMMARY */
+        .stock-summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+            transition: 0.25s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .summary-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: #eef2ff;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h4 {
+            margin: 0 0 7px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .summary-card h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 26px;
+        }
+
+        /* FORM CARD */
+        .stock-form-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+            margin-bottom: 24px;
+        }
+
+        .section-heading {
+            margin-bottom: 20px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 23px;
+        }
+
+        .section-heading p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .stock-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .input-group label {
+            margin-bottom: 7px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            outline: none;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .form-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .update-btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 7px 18px rgba(102, 126, 234, 0.22);
+        }
+
+        .update-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 18px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #334155 !important;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        /* TABLE CARD */
+        .stock-table-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(31, 41, 55, 0.07);
+        }
+
+        .table-top {
+            padding: 19px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .table-top h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 21px;
+        }
+
+        .table-top p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 270px;
+            padding: 11px 14px 11px 40px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-box input:focus {
+            border-color: #667eea;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .stock-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        .stock-table th {
+            background: #20263f;
+            color: #ffffff;
+            padding: 15px 14px;
+            text-align: left;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .stock-table td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 14px;
+        }
+
+        .stock-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+        .product-name {
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .category {
+            color: #64748b;
+        }
+
+        .quantity {
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .minimum {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* STATUS */
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status.out {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status.low {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status.available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        @media (max-width: 1100px) {
+            .stock-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .stock-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .stock-form {
+                grid-template-columns: 1fr;
+            }
+
+            .input-group.full,
+            .form-actions {
+                grid-column: auto;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .back-btn,
+            .update-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .search-box,
+            .search-box input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}" class="active">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h1>Stock Management</h1>
+
+                <p>
+                    Manage stock IN, stock OUT and product availability.
+                </p>
+            </div>
+
+            <div class="admin">
+                👤 {{ session["username"] }}
+            </div>
+
+        </header>
+
+
+        <div class="stock-page">
+
+            <!-- SUMMARY -->
+            <section class="stock-summary">
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        📦
+                    </div>
+
+                    <h4>Total Products</h4>
+
+                    <h2>
+                        {{ products|length }}
+                    </h2>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🟢
+                    </div>
+
+                    <h4>Available Products</h4>
+
+                    <h2 id="availableCount">
+                        0
+                    </h2>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🟡
+                    </div>
+
+                    <h4>Low Stock</h4>
+
+                    <h2 id="lowCount">
+                        0
+                    </h2>
+
+                </div>
+
+
+                <div class="summary-card">
+
+                    <div class="summary-icon">
+                        🔴
+                    </div>
+
+                    <h4>Out of Stock</h4>
+
+                    <h2 id="outCount">
+                        0
+                    </h2>
+
+                </div>
+
+            </section>
+
+
+            <!-- STOCK UPDATE FORM -->
+            <section class="stock-form-card">
+
+                <div class="section-heading">
+
+                    <h2>
+                        📥📤 Update Stock
+                    </h2>
+
+                    <p>
+                        Record incoming or outgoing inventory.
+                    </p>
+
+                </div>
+
+
+                <form method="POST"
+                      action="{{ url_for('stock') }}"
+                      class="stock-form">
+
+                    <!-- PRODUCT -->
+                    <div class="input-group">
+
+                        <label>
+                            Product *
+                        </label>
+
+                        <select name="product_id"
+                                id="product_id"
+                                required>
+
+                            <option value="">
+                                Select Product
+                            </option>
+
+                            {% for product in products %}
+
+                            <option value="{{ product['id'] }}"
+                                    data-stock="{{ product['quantity'] }}">
+
+                                {{ product['product_name'] }}
+                                — Stock: {{ product['quantity'] }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- TYPE -->
+                    <div class="input-group">
+
+                        <label>
+                            Transaction Type *
+                        </label>
+
+                        <select name="transaction_type"
+                                id="transaction_type"
+                                required>
+
+                            <option value="">
+                                Select Type
+                            </option>
+
+                            <option value="IN">
+                                📥 Stock IN
+                            </option>
+
+                            <option value="OUT">
+                                📤 Stock OUT
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- QUANTITY -->
+                    <div class="input-group">
+
+                        <label>
+                            Quantity *
+                        </label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            id="quantity"
+                            min="1"
+                            placeholder="Enter quantity"
+                            required>
+
+                    </div>
+
+
+                    <!-- DATE -->
+                    <div class="input-group">
+
+                        <label>
+                            Date *
+                        </label>
+
+                        <input
+                            type="date"
+                            name="transaction_date"
+                            id="transaction_date"
+                            required>
+
+                    </div>
+
+
+                    <!-- NOTE -->
+                    <div class="input-group full">
+
+                        <label>
+                            Note / Reference
+                        </label>
+
+                        <input
+                            type="text"
+                            name="note"
+                            placeholder="Example: Supplier purchase / Damaged stock / Adjustment">
+
+                    </div>
+
+
+                    <!-- BUTTONS -->
+                    <div class="form-actions">
+
+                        <button type="submit"
+                                class="update-btn">
+
+                            💾 Update Stock
+
+                        </button>
+
+                        <a href="{{ url_for('dashboard') }}"
+                           class="back-btn">
+
+                            ← Back to Dashboard
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- CURRENT STOCK -->
+            <section class="stock-table-card">
+
+                <div class="table-top">
+
+                    <div>
+
+                        <h2>
+                            📊 Current Inventory
+                        </h2>
+
+                        <p>
+                            Real-time product availability and stock status.
+                        </p>
+
+                    </div>
+
+
+                    <div class="search-box">
+
+                        <span class="search-icon">
+                            🔍
+                        </span>
+
+                        <input
+                            type="text"
+                            id="stockSearch"
+                            placeholder="Search product or category..."
+                            autocomplete="off">
+
+                    </div>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table class="stock-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Current Stock
+                                </th>
+
+                                <th>
+                                    Minimum Level
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="stockTableBody">
+
+                        {% for product in products %}
+
+                            <tr class="stock-row"
+                                data-stock="{{ product['quantity'] }}"
+                                data-min="{{ product['min_stock'] }}">
+
+                                <td>
+
+                                    <span class="product-name">
+                                        {{ product["product_name"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="category">
+                                        {{ product["category"] or "Other" }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="quantity">
+                                        {{ product["quantity"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="minimum">
+                                        {{ product["min_stock"] }}
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if product["quantity"] == 0 %}
+
+                                        <span class="status out">
+                                            🔴 Out of Stock
+                                        </span>
+
+                                    {% elif product["quantity"] <= product["min_stock"] %}
+
+                                        <span class="status low">
+                                            🟡 Low Stock
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status available">
+                                            🟢 Available
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="5"
+                                    style="text-align:center; padding:40px;">
+
+                                    📦 No products available.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+
+                    <div class="no-results"
+                         id="noResults">
+
+                        🔍 No matching products found.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    /* ================================
+       DEFAULT DATE
+    ================================= */
+
+    const dateInput =
+        document.getElementById("transaction_date");
+
+    if (dateInput) {
+
+        const today =
+            new Date().toISOString().split("T")[0];
+
+        dateInput.value = today;
+
+    }
+
+
+    /* ================================
+       STOCK COUNTS
+    ================================= */
+
+    const stockRows =
+        document.querySelectorAll(".stock-row");
+
+    let available = 0;
+    let low = 0;
+    let out = 0;
+
+
+    stockRows.forEach(function(row) {
+
+        const stock =
+            Number(row.dataset.stock || 0);
+
+        const min =
+            Number(row.dataset.min || 0);
+
+
+        if (stock === 0) {
+
+            out++;
+
+        } else if (stock <= min) {
+
+            low++;
+
+        } else {
+
+            available++;
+
+        }
+
+    });
+
+
+    document.getElementById("availableCount").textContent =
+        available;
+
+    document.getElementById("lowCount").textContent =
+        low;
+
+    document.getElementById("outCount").textContent =
+        out;
+
+
+    /* ================================
+       PRODUCT SEARCH
+    ================================= */
+
+    const searchInput =
+        document.getElementById("stockSearch");
+
+    const noResults =
+        document.getElementById("noResults");
+
+
+    if (searchInput) {
+
+        searchInput.addEventListener("input", function() {
+
+            const searchText =
+                this.value.trim().toLowerCase();
+
+            let visibleRows = 0;
+
+
+            stockRows.forEach(function(row) {
+
+                const rowText =
+                    row.innerText.toLowerCase();
+
+
+                if (rowText.includes(searchText)) {
+
+                    row.style.display = "";
+
+                    visibleRows++;
+
+                } else {
+
+                    row.style.display = "none";
+
+                }
+
+            });
+
+
+            if (visibleRows === 0 && stockRows.length > 0) {
+
+                noResults.style.display = "block";
+
+            } else {
+
+                noResults.style.display = "none";
+
+            }
+
+        });
+
+    }
+
+
+    /* ================================
+       STOCK OUT VALIDATION
+    ================================= */
+
+    const transactionType =
+        document.getElementById("transaction_type");
+
+    const productSelect =
+        document.getElementById("product_id");
+
+    const quantityInput =
+        document.getElementById("quantity");
+
+
+    if (transactionType &&
+        productSelect &&
+        quantityInput) {
+
+        transactionType.addEventListener("change", function() {
+
+            const selected =
+                productSelect.options[
+                    productSelect.selectedIndex
+                ];
+
+            if (!selected || !selected.value) {
+                return;
+            }
+
+            const currentStock =
+                Number(selected.dataset.stock || 0);
+
+
+            if (this.value === "OUT") {
+
+                quantityInput.max =
+                    currentStock;
+
+                quantityInput.placeholder =
+                    "Max: " + currentStock;
+
+            } else {
+
+                quantityInput.removeAttribute("max");
+
+                quantityInput.placeholder =
+                    "Enter quantity";
+
+            }
+
+        });
+
+
+        productSelect.addEventListener("change", function() {
+
+            const selected =
+                this.options[this.selectedIndex];
+
+            const currentStock =
+                Number(selected.dataset.stock || 0);
+
+
+            if (transactionType.value === "OUT") {
+
+                quantityInput.max =
+                    currentStock;
+
+                quantityInput.placeholder =
+                    "Max: " + currentStock;
+
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+
+</html>

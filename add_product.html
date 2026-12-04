@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Product - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .product-form-card {
+            background: white;
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .product-form-card h2 {
+            margin: 0 0 8px;
+            font-size: 27px;
+            color: #222;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 28px;
+        }
+
+        .info-box {
+            background: #f5f7ff;
+            border-left: 4px solid #667eea;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #d7d7d7;
+            border-radius: 9px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.12);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon span {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: #555;
+        }
+
+        .input-icon input {
+            padding-left: 32px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .save-btn {
+            flex: 1;
+            border: none;
+            background: #667eea;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .save-btn:hover {
+            background: #5568d9;
+            transform: translateY(-1px);
+        }
+
+        .back-btn {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            background: #e9ecef;
+            color: #333;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: #d9dde1;
+        }
+
+        @media (max-width: 700px) {
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .product-form-card {
+                margin: 20px;
+                padding: 25px 20px;
+            }
+
+            .button-row {
+                flex-direction: column;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 Sales
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📥 Stock IN / OUT
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="#">
+                📈 Sales Report
+            </a>
+
+            <a href="#">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    📦 Add Product
+                </h1>
+
+                <p>
+                    Add a new grocery product to inventory
+                </p>
+
+            </div>
+
+            <div class="admin">
+                👤 {{ session["username"] }}
+            </div>
+
+        </header>
+
+
+        <!-- FORM -->
+
+        <div class="product-form-card">
+
+            <h2>
+                ➕ Product Information
+            </h2>
+
+            <p class="subtitle">
+                Enter product details and opening stock.
+            </p>
+
+
+            <div class="info-box">
+
+                💡 Products added here will become available
+                in the Sales product selection.
+
+            </div>
+
+
+            <form method="POST">
+
+
+                <div class="form-grid">
+
+
+                    <!-- PRODUCT CODE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            🏷️ Product Code *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="product_code"
+                            placeholder="Example: GROC001"
+                            required>
+
+                    </div>
+
+
+                    <!-- PRODUCT NAME -->
+
+                    <div class="form-group">
+
+                        <label>
+                            📦 Product Name *
+                        </label>
+
+                        <input
+                            type="text"
+                            name="product_name"
+                            placeholder="Example: Tata Salt 1kg"
+                            required>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            📂 Category
+                        </label>
+
+                        <input
+                            type="text"
+                            name="category"
+                            placeholder="Example: Grocery">
+
+                    </div>
+
+
+                    <!-- BRAND -->
+
+                    <div class="form-group">
+
+                        <label>
+                            🏢 Brand
+                        </label>
+
+                        <input
+                            type="text"
+                            name="brand"
+                            placeholder="Example: Tata">
+
+                    </div>
+
+
+                    <!-- QUANTITY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            📊 Opening Stock *
+                        </label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            min="0"
+                            value="0"
+                            required>
+
+                    </div>
+
+
+                    <!-- MIN STOCK -->
+
+                    <div class="form-group">
+
+                        <label>
+                            ⚠️ Minimum Stock
+                        </label>
+
+                        <input
+                            type="number"
+                            name="min_stock"
+                            min="0"
+                            value="5">
+
+                    </div>
+
+
+                    <!-- PURCHASE PRICE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            💰 Purchase Price *
+                        </label>
+
+                        <div class="input-icon">
+
+                            <span>₹</span>
+
+                            <input
+                                type="number"
+                                name="purchase_price"
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SELLING PRICE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            💵 Selling Price *
+                        </label>
+
+                        <div class="input-icon">
+
+                            <span>₹</span>
+
+                            <input
+                                type="number"
+                                name="selling_price"
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SUPPLIER -->
+
+                    <div class="form-group">
+
+                        <label>
+                            🚚 Supplier
+                        </label>
+
+                        <input
+                            type="text"
+                            name="supplier"
+                            placeholder="Enter supplier name">
+
+                    </div>
+
+
+                    <!-- EXPIRY -->
+
+                    <div class="form-group">
+
+                        <label>
+                            📅 Expiry Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="expiry_date">
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="button-row">
+
+                    <button
+                        type="submit"
+                        class="save-btn">
+
+                        💾 Save Product
+
+                    </button>
+
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="back-btn">
+
+                        ← Back to Dashboard
+
+                    </a>
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sales Report - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        .report-container {
+            padding: 10px 0;
+        }
+
+        /* ================= SUMMARY CARDS ================= */
+
+        .report-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .report-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            transition: 0.25s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 28px rgba(31, 41, 55, 0.10);
+        }
+
+        .report-card .icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            margin-bottom: 12px;
+            background: #eef2ff;
+        }
+
+        .report-card h4 {
+            margin: 0 0 6px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .report-card h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 25px;
+        }
+
+        /* ================= REPORT SECTION ================= */
+
+        .report-section {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            padding: 0;
+            margin-top: 25px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            overflow: hidden;
+        }
+
+        .report-header {
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .report-header h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 21px;
+        }
+
+        .report-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* ================= FILTERS ================= */
+
+        .filters {
+            padding: 20px 22px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #fafbff;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 11px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #334155;
+            outline: none;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .filter-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            opacity: 0.92;
+        }
+
+        .clear-btn {
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #dfe3ec;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .clear-btn:hover {
+            background: #f8fafc;
+        }
+
+        /* ================= DOWNLOAD ================= */
+
+        .download-btn {
+            background: #15803d;
+            color: white;
+            text-decoration: none;
+            padding: 11px 17px;
+            border-radius: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .download-btn:hover {
+            background: #166534;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .sales-table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        .sales-table th {
+            background: #20263f;
+            color: #ffffff;
+            padding: 15px 14px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .sales-table td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .sales-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+        /* ================= SALE ID ================= */
+
+        .sale-id {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        /* ================= CUSTOMER ================= */
+
+        .customer-name {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        /* ================= PRODUCT ================= */
+
+        .product-name {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* ================= QUANTITY ================= */
+
+        .quantity-badge {
+            display: inline-flex;
+            padding: 5px 9px;
+            border-radius: 7px;
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 700;
+        }
+
+        /* ================= AMOUNTS ================= */
+
+        .price {
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .amount {
+            color: #15803d;
+            font-weight: 800;
+            font-size: 15px;
+            white-space: nowrap;
+        }
+
+        /* ================= PAYMENT ================= */
+
+        .payment-badge {
+            display: inline-flex;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cash {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .upi {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .card {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .debit {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .default-payment {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #334155;
+        }
+
+        .empty-state p {
+            margin: 0;
+        }
+
+        /* ================= BACK ================= */
+
+        .back-section {
+            padding: 20px 22px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 11px 17px;
+            background: #ffffff;
+            border: 1px solid #dfe3ec;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            background: #f8fafc;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .report-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .report-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .report-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .filters input,
+            .filters select,
+            .filter-btn,
+            .clear-btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}"
+               class="active">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+        <a href="{{ url_for('logout') }}"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    📈 Sales Report
+                </h1>
+
+                <p>
+                    View and analyze your grocery store sales.
+                </p>
+
+            </div>
+
+            <div class="admin">
+
+                👤 {{ session["username"] }}
+
+            </div>
+
+        </header>
+
+
+        <div class="report-container">
+
+
+            <!-- ================= SUMMARY ================= -->
+
+            <section class="report-cards">
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        🧾
+                    </div>
+
+                    <h4>
+                        Total Sales
+                    </h4>
+
+                    <h2>
+                        {{ total_sales or 0 }}
+                    </h2>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        💰
+                    </div>
+
+                    <h4>
+                        Total Revenue
+                    </h4>
+
+                    <h2>
+                        ₹{{ "%.2f"|format(total_revenue or 0) }}
+                    </h2>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        📦
+                    </div>
+
+                    <h4>
+                        Items Sold
+                    </h4>
+
+                    <h2>
+                        {{ total_items or 0 }}
+                    </h2>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        🧮
+                    </div>
+
+                    <h4>
+                        Average Sale
+                    </h4>
+
+                    <h2>
+                        ₹{{ "%.2f"|format(average_sale or 0) }}
+                    </h2>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- ================= REPORT ================= -->
+
+            <section class="report-section">
+
+
+                <div class="report-header">
+
+                    <div>
+
+                        <h2>
+                            🧾 Sales Transactions
+                        </h2>
+
+                        <p>
+                            Detailed record of all completed sales.
+                        </p>
+
+                    </div>
+
+
+                    <a href="{{ url_for(
+                        'download_sales_report',
+                        from_date=from_date,
+                        to_date=to_date,
+                        payment_type=payment_type
+                    ) }}"
+                       class="download-btn">
+
+                        📥 Download Excel
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================= FILTERS ================= -->
+
+                <form method="GET"
+                      class="filters">
+
+
+                    <input
+                        type="date"
+                        name="from_date"
+                        value="{{ from_date }}"
+                        title="From Date">
+
+
+                    <input
+                        type="date"
+                        name="to_date"
+                        value="{{ to_date }}"
+                        title="To Date">
+
+
+                    <select name="payment_type">
+
+                        <option value="">
+                            All Payment Types
+                        </option>
+
+
+                        <option value="Cash"
+                            {% if payment_type == "Cash" %}
+                                selected
+                            {% endif %}>
+
+                            💵 Cash
+
+                        </option>
+
+
+                        <option value="UPI"
+                            {% if payment_type == "UPI" %}
+                                selected
+                            {% endif %}>
+
+                            📱 UPI
+
+                        </option>
+
+
+                        <option value="Card"
+                            {% if payment_type == "Card" %}
+                                selected
+                            {% endif %}>
+
+                            💳 Card
+
+                        </option>
+
+
+                        <option value="Debit"
+                            {% if payment_type == "Debit" %}
+                                selected
+                            {% endif %}>
+
+                            📒 Debit
+
+                        </option>
+
+
+                    </select>
+
+
+                    <button
+                        type="submit"
+                        class="filter-btn">
+
+                        🔍 Apply Filter
+
+                    </button>
+
+
+                    <a href="{{ url_for('sales_report') }}"
+                       class="clear-btn">
+
+                        ✕ Clear
+
+                    </a>
+
+
+                </form>
+
+
+                <!-- ================= TABLE ================= -->
+
+                {% if sales %}
+
+
+                <div class="table-container">
+
+                    <table class="sales-table">
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Sale ID
+                                </th>
+
+                                <th>
+                                    Date
+                                </th>
+
+                                <th>
+                                    Customer
+                                </th>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Quantity
+                                </th>
+
+                                <th>
+                                    Price
+                                </th>
+
+                                <th>
+                                    Total Amount
+                                </th>
+
+                                <th>
+                                    Payment
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        {% for sale in sales %}
+
+                            <tr>
+
+
+                                <td>
+
+                                    <span class="sale-id">
+
+                                        #{{ sale["id"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    {{ sale["sale_date"] }}
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="customer-name">
+
+                                        {{ sale["customer_name"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="product-name">
+
+                                        {{ sale["product_name"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="quantity-badge">
+
+                                        {{ sale["quantity"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="price">
+
+                                        ₹{{ "%.2f"|format(
+                                            sale["price"] or 0
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="amount">
+
+                                        ₹{{ "%.2f"|format(
+                                            sale["total_amount"] or 0
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+
+                                    {% if sale["payment_type"] == "Cash" %}
+
+                                        <span class="payment-badge cash">
+                                            💵 Cash
+                                        </span>
+
+                                    {% elif sale["payment_type"] == "UPI" %}
+
+                                        <span class="payment-badge upi">
+                                            📱 UPI
+                                        </span>
+
+                                    {% elif sale["payment_type"] == "Card" %}
+
+                                        <span class="payment-badge card">
+                                            💳 Card
+                                        </span>
+
+                                    {% elif sale["payment_type"] == "Debit" %}
+
+                                        <span class="payment-badge debit">
+                                            📒 Debit
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="payment-badge default-payment">
+                                            {{ sale["payment_type"] or "Unknown" }}
+                                        </span>
+
+                                    {% endif %}
+
+
+                                </td>
+
+
+                            </tr>
+
+                        {% endfor %}
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📊
+                    </div>
+
+                    <h3>
+                        No Sales Records Found
+                    </h3>
+
+                    <p>
+                        Try changing the date or payment filters.
+                    </p>
+
+                </div>
+
+
+                {% endif %}
+
+
+                <!-- BACK -->
+
+                <div class="back-section">
+
+                    <a href="{{ url_for('dashboard') }}"
+                       class="back-btn">
+
+                        ← Back to Dashboard
+
+                    </a>
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

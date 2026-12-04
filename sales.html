@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>New Sale - Smart IMS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #f5f7fb;
+            color: #1e293b;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 255px;
+            height: 100vh;
+            background: #111827;
+            color: white;
+            padding: 22px 14px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            margin-bottom: 18px;
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: linear-gradient(135deg,#4f46e5,#7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            color: #6b7280;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 13px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 4px 0;
+            border-radius: 10px;
+            color: #d1d5db;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover {
+            background: #1f2937;
+            color: white;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg,#4f46e5,#6366f1);
+            color: white;
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .logout {
+            margin-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 15px;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 255px;
+            min-height: 100vh;
+            padding: 28px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .topbar p {
+            margin-top: 5px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg,#4f46e5,#8b5cf6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* PAGE */
+
+        .sale-container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .sale-card {
+            background: white;
+            border: 1px solid #e8ebf1;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(15,23,42,0.06);
+            overflow: hidden;
+        }
+
+        .sale-header {
+            padding: 25px 28px;
+            background: linear-gradient(135deg,#4f46e5,#7c3aed);
+            color: white;
+        }
+
+        .sale-header-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sale-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .sale-header h2 {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .sale-header p {
+            margin-top: 5px;
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        .sale-body {
+            padding: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid #dbe1ea;
+            border-radius: 10px;
+            background: white;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .add-btn {
+            min-width: 120px;
+            height: 46px;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .add-btn:hover {
+            background: #e0e7ff;
+        }
+
+        .helper {
+            margin-top: 6px;
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        /* SEARCH */
+
+        .search-box {
+            position: relative;
+            margin-bottom: 9px;
+        }
+
+        .search-box input {
+            padding-left: 40px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .search-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .clear-btn {
+            border: none;
+            background: none;
+            color: #4f46e5;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+        }
+
+        .no-products {
+            display: none;
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 9px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #c2410c;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* PRODUCT INFO */
+
+        .product-info {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 12px;
+            padding: 16px;
+            border-radius: 13px;
+            background: #f8f9ff;
+            border: 1px solid #e5e7ff;
+        }
+
+        .info-card {
+            padding: 14px;
+            background: white;
+            border: 1px solid #edf0f5;
+            border-radius: 10px;
+        }
+
+        .info-card span {
+            display: block;
+            font-size: 10px;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .info-card strong {
+            font-size: 17px;
+            color: #111827;
+        }
+
+        /* PAYMENT */
+
+        .payment-options {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 8px;
+        }
+
+        .payment-option input {
+            display: none;
+        }
+
+        .payment-option label {
+            height: 44px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid #dbe1ea;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            transition: 0.2s;
+        }
+
+        .payment-option label:hover {
+            border-color: #6366f1;
+        }
+
+        .payment-option input:checked + label {
+            background: #eef2ff;
+            border-color: #6366f1;
+            color: #4f46e5;
+        }
+
+        /* TOTAL */
+
+        .total-box {
+            grid-column: 1 / -1;
+            margin-top: 2px;
+            padding: 20px 23px;
+            border-radius: 14px;
+            background: linear-gradient(135deg,#4f46e5,#7c3aed);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-box span {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .total-box strong {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        /* BUTTONS */
+
+        .actions {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+        }
+
+        .back-btn,
+        .generate-btn {
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .back-btn {
+            width: 150px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .generate-btn {
+            flex: 1;
+            border: none;
+            background: linear-gradient(135deg,#4f46e5,#7c3aed);
+            color: white;
+            box-shadow: 0 7px 18px rgba(79,70,229,0.25);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+                width: 70px;
+                padding: 15px 8px;
+            }
+
+            .brand {
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .brand::first-letter {
+                font-size: 20px;
+            }
+
+            .menu-title,
+            .nav-link span:not(.nav-icon) {
+                display: none;
+            }
+
+            .nav-link {
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .main {
+                margin-left: 70px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full,
+            .total-box,
+            .actions {
+                grid-column: auto;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .main {
+                padding: 12px;
+            }
+
+            .topbar h1 {
+                font-size: 21px;
+            }
+
+            .sale-body {
+                padding: 18px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+
+            .product-info {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-options {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .back-btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">📦</span>
+            <span>Smart IMS</span>
+        </div>
+
+        <div class="menu-title">
+            Main Menu
+        </div>
+
+        <a href="{{ url_for('dashboard') }}" class="nav-link">
+            <span class="nav-icon">🏠</span>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{{ url_for('stock') }}" class="nav-link">
+            <span class="nav-icon">📦</span>
+            <span>Inventory</span>
+        </a>
+
+        <a href="{{ url_for('sales') }}" class="nav-link active">
+            <span class="nav-icon">🛒</span>
+            <span>New Sale</span>
+        </a>
+
+        <a href="{{ url_for('customers') }}" class="nav-link">
+            <span class="nav-icon">👥</span>
+            <span>Customers</span>
+        </a>
+
+        <div class="menu-title">
+            Reports
+        </div>
+
+        <a href="{{ url_for('sales_report') }}" class="nav-link">
+            <span class="nav-icon">📈</span>
+            <span>Sales Report</span>
+        </a>
+
+        <a href="{{ url_for('stock_report') }}" class="nav-link">
+            <span class="nav-icon">📊</span>
+            <span>Stock Report</span>
+        </a>
+
+        <a href="{{ url_for('profit_loss') }}" class="nav-link">
+            <span class="nav-icon">💰</span>
+            <span>Profit & Loss</span>
+        </a>
+
+        <a href="{{ url_for('payment_history') }}" class="nav-link">
+            <span class="nav-icon">💳</span>
+            <span>Payments</span>
+        </a>
+
+        <a href="{{ url_for('excel_management') }}" class="nav-link">
+            <span class="nav-icon">📑</span>
+            <span>Excel Management</span>
+        </a>
+
+        <div class="logout">
+            <a href="{{ url_for('logout') }}" class="nav-link">
+                <span class="nav-icon">🚪</span>
+                <span>Logout</span>
+            </a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div>
+
+                <h1>
+                    🛒 New Sale
+                </h1>
+
+                <p>
+                    Create a new customer sale and generate bill
+                </p>
+
+            </div>
+
+            <div class="profile">
+                {{ session["username"][0]|upper }}
+            </div>
+
+        </div>
+
+
+        <div class="sale-container">
+
+            <div class="sale-card">
+
+
+                <!-- HEADER -->
+
+                <div class="sale-header">
+
+                    <div class="sale-header-content">
+
+                        <div class="sale-icon">
+                            🧾
+                        </div>
+
+                        <div>
+
+                            <h2>
+                                Create New Sale
+                            </h2>
+
+                            <p>
+                                Select customer, product, quantity
+                                and payment method.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BODY -->
+
+                <div class="sale-body">
+
+                    <form
+                        method="POST"
+                        id="salesForm"
+                        class="form-grid"
+                    >
+
+
+                        <!-- CUSTOMER -->
+
+                        <div class="form-group full">
+
+                            <label>
+                                👤 Customer
+                            </label>
+
+                            <div class="input-row">
+
+                                <select
+                                    name="customer_id"
+                                    id="customer_id"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select Customer
+                                    </option>
+
+                                    {% for customer in customers %}
+
+                                    <option value="{{ customer['id'] }}">
+
+                                        {{ customer['customer_name'] }}
+
+                                        {% if customer['mobile'] %}
+                                            — {{ customer['mobile'] }}
+                                        {% endif %}
+
+                                    </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+
+                                <a
+                                    href="{{ url_for('add_customer') }}"
+                                    class="add-btn"
+                                >
+                                    ➕ Add Customer
+                                </a>
+
+                            </div>
+
+                            <div class="helper">
+                                Select an existing customer or add a new customer.
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRODUCT -->
+
+                        <div class="form-group full">
+
+                            <label>
+                                📦 Product
+                            </label>
+
+
+                            <!-- SEARCH -->
+
+                            <div class="search-box">
+
+                                <span class="search-icon">
+                                    🔍
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="productSearch"
+                                    placeholder="Search product name, brand or code..."
+                                    autocomplete="off"
+                                >
+
+                            </div>
+
+
+                            <div class="search-info">
+
+                                <span id="productCount">
+                                    Loading products...
+                                </span>
+
+                                <button
+                                    type="button"
+                                    id="clearSearch"
+                                    class="clear-btn"
+                                >
+                                    ✕ Clear
+                                </button>
+
+                            </div>
+
+
+                            <!-- PRODUCT SELECT -->
+
+                            <div class="input-row">
+
+                                <select
+                                    name="product_id"
+                                    id="product_id"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select Product
+                                    </option>
+
+
+                                    {% set ns = namespace(category='') %}
+
+                                    {% for product in products %}
+
+                                        {% set category =
+                                            product['category'] or 'Other'
+                                        %}
+
+
+                                        {% if category != ns.category %}
+
+                                            {% if ns.category != '' %}
+                                                </optgroup>
+                                            {% endif %}
+
+                                            <optgroup
+                                                label="📂 {{ category }}"
+                                            >
+
+                                            {% set ns.category = category %}
+
+                                        {% endif %}
+
+
+                                        <option
+                                            value="{{ product['id'] }}"
+                                            data-price="{{ product['selling_price'] }}"
+                                            data-stock="{{ product['quantity'] }}"
+                                            data-name="{{ product['product_name']|lower }}"
+                                            data-brand="{{ product['brand']|default('', true)|lower }}"
+                                            data-code="{{ product['product_code']|default('', true)|lower }}"
+                                            data-category="{{ category|lower }}"
+                                        >
+
+                                            {{ product['product_name'] }}
+
+                                            — Stock: {{ product['quantity'] }}
+
+                                            — ₹{{ "%.2f"|format(product['selling_price']) }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+
+                                    {% if ns.category != '' %}
+                                        </optgroup>
+                                    {% endif %}
+
+                                </select>
+
+
+                                <a
+                                    href="{{ url_for('add_product') }}"
+                                    class="add-btn"
+                                >
+                                    ➕ Add Product
+                                </a>
+
+                            </div>
+
+
+                            <div
+                                id="noProducts"
+                                class="no-products"
+                            >
+                                ❌ No matching products found.
+                            </div>
+
+
+                            <div class="helper">
+                                🔍 Search by product name, brand,
+                                category or product code.
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRODUCT INFORMATION -->
+
+                        <div class="form-group full">
+
+                            <div class="product-info">
+
+                                <div class="info-card">
+
+                                    <span>
+                                        Selling Price
+                                    </span>
+
+                                    <strong id="productPrice">
+                                        ₹0.00
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="info-card">
+
+                                    <span>
+                                        Available Stock
+                                    </span>
+
+                                    <strong id="availableStock">
+                                        0
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="info-card">
+
+                                    <span>
+                                        Selected Quantity
+                                    </span>
+
+                                    <strong id="selectedQuantity">
+                                        1
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- QUANTITY -->
+
+                        <div class="form-group">
+
+                            <label>
+                                🔢 Quantity
+                            </label>
+
+                            <input
+                                type="number"
+                                name="quantity"
+                                id="quantity"
+                                value="1"
+                                min="1"
+                                required
+                            >
+
+                            <div class="helper">
+                                Enter quantity to sell.
+                            </div>
+
+                        </div>
+
+
+                        <!-- PAYMENT -->
+
+                        <div class="form-group">
+
+                            <label>
+                                💳 Payment Method
+                            </label>
+
+                            <div class="payment-options">
+
+
+                                <div class="payment-option">
+
+                                    <input
+                                        type="radio"
+                                        name="payment_type"
+                                        value="Cash"
+                                        id="cash"
+                                        checked
+                                    >
+
+                                    <label for="cash">
+                                        💵 Cash
+                                    </label>
+
+                                </div>
+
+
+                                <div class="payment-option">
+
+                                    <input
+                                        type="radio"
+                                        name="payment_type"
+                                        value="UPI"
+                                        id="upi"
+                                    >
+
+                                    <label for="upi">
+                                        📱 UPI
+                                    </label>
+
+                                </div>
+
+
+                                <div class="payment-option">
+
+                                    <input
+                                        type="radio"
+                                        name="payment_type"
+                                        value="Card"
+                                        id="card"
+                                    >
+
+                                    <label for="card">
+                                        💳 Card
+                                    </label>
+
+                                </div>
+
+
+                                <div class="payment-option">
+
+                                    <input
+                                        type="radio"
+                                        name="payment_type"
+                                        value="Debit"
+                                        id="debit"
+                                    >
+
+                                    <label for="debit">
+                                        📒 Debit
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- TOTAL -->
+
+                        <div class="total-box">
+
+                            <span>
+                                🧾 Total Sale Amount
+                            </span>
+
+                            <strong id="totalAmount">
+                                ₹0.00
+                            </strong>
+
+                        </div>
+
+
+                        <!-- ACTIONS -->
+
+                        <div class="actions">
+
+                            <a
+                                href="{{ url_for('dashboard') }}"
+                                class="back-btn"
+                            >
+                                ← Dashboard
+                            </a>
+
+                            <button
+                                type="submit"
+                                class="generate-btn"
+                            >
+                                🧾 Generate Sale
+                            </button>
+
+                        </div>
+
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        const productSelect =
+            document.getElementById("product_id");
+
+        const productSearch =
+            document.getElementById("productSearch");
+
+        const productCount =
+            document.getElementById("productCount");
+
+        const clearSearch =
+            document.getElementById("clearSearch");
+
+        const noProducts =
+            document.getElementById("noProducts");
+
+        const quantityInput =
+            document.getElementById("quantity");
+
+        const productPrice =
+            document.getElementById("productPrice");
+
+        const availableStock =
+            document.getElementById("availableStock");
+
+        const selectedQuantity =
+            document.getElementById("selectedQuantity");
+
+        const totalAmount =
+            document.getElementById("totalAmount");
+
+
+        /* STORE PRODUCTS */
+
+        const allProducts = [];
+
+
+        Array.from(productSelect.options).forEach(function(option) {
+
+            if (!option.value) {
+                return;
+            }
+
+            allProducts.push({
+
+                value: option.value,
+
+                text: option.text.trim(),
+
+                price: option.dataset.price || "0",
+
+                stock: option.dataset.stock || "0",
+
+                name: option.dataset.name || "",
+
+                brand: option.dataset.brand || "",
+
+                code: option.dataset.code || "",
+
+                category: option.dataset.category || "other"
+
+            });
+
+        });
+
+
+        /*
+        SEARCH
+        */
+
+        productSearch.addEventListener(
+            "input",
+            function() {
+
+                const search =
+                    productSearch.value
+                        .trim()
+                        .toLowerCase();
+
+
+                productSelect.innerHTML = "";
+
+
+                const defaultOption =
+                    document.createElement("option");
+
+                defaultOption.value = "";
+
+                defaultOption.textContent =
+                    search
+                        ? "Select matching product"
+                        : "Select Product";
+
+                productSelect.appendChild(
+                    defaultOption
+                );
+
+
+                const matches =
+                    allProducts.filter(
+                        function(product) {
+
+                            return (
+
+                                product.name.includes(search) ||
+
+                                product.brand.includes(search) ||
+
+                                product.code.includes(search) ||
+
+                                product.category.includes(search) ||
+
+                                product.text.toLowerCase()
+                                    .includes(search)
+
+                            );
+
+                        }
+                    );
+
+
+                const groups = {};
+
+
+                matches.forEach(
+                    function(product) {
+
+                        if (!groups[product.category]) {
+
+                            groups[product.category] = [];
+
+                        }
+
+                        groups[product.category].push(
+                            product
+                        );
+
+                    }
+                );
+
+
+                Object.keys(groups)
+                    .sort()
+                    .forEach(
+                        function(category) {
+
+                            const group =
+                                document.createElement(
+                                    "optgroup"
+                                );
+
+                            group.label =
+                                "📂 " +
+                                category
+                                    .charAt(0)
+                                    .toUpperCase() +
+                                category.slice(1);
+
+
+                            groups[category].forEach(
+                                function(product) {
+
+                                    const option =
+                                        document.createElement(
+                                            "option"
+                                        );
+
+                                    option.value =
+                                        product.value;
+
+                                    option.textContent =
+                                        product.text;
+
+                                    option.dataset.price =
+                                        product.price;
+
+                                    option.dataset.stock =
+                                        product.stock;
+
+                                    option.dataset.name =
+                                        product.name;
+
+                                    option.dataset.brand =
+                                        product.brand;
+
+                                    option.dataset.code =
+                                        product.code;
+
+                                    option.dataset.category =
+                                        product.category;
+
+                                    group.appendChild(
+                                        option
+                                    );
+
+                                }
+                            );
+
+
+                            productSelect.appendChild(
+                                group
+                            );
+
+                        }
+                    );
+
+
+                productCount.textContent =
+                    search
+                        ? matches.length +
+                          " matching product(s)"
+                        : allProducts.length +
+                          " products available";
+
+
+                clearSearch.style.display =
+                    search
+                        ? "inline-block"
+                        : "none";
+
+
+                noProducts.style.display =
+                    matches.length === 0
+                        ? "block"
+                        : "none";
+
+
+                resetSaleDetails();
+
+            }
+        );
+
+
+        /*
+        CLEAR SEARCH
+        */
+
+        clearSearch.addEventListener(
+            "click",
+            function() {
+
+                productSearch.value = "";
+
+                productSearch.dispatchEvent(
+                    new Event("input")
+                );
+
+                productSearch.focus();
+
+            }
+        );
+
+
+        /*
+        PRODUCT CHANGE
+        */
+
+        productSelect.addEventListener(
+            "change",
+            updateSale
+        );
+
+
+        /*
+        QUANTITY CHANGE
+        */
+
+        quantityInput.addEventListener(
+            "input",
+            updateSale
+        );
+
+
+        /*
+        UPDATE SALE
+        */
+
+        function updateSale() {
+
+            const option =
+                productSelect.options[
+                    productSelect.selectedIndex
+                ];
+
+
+            if (!option || !option.value) {
+
+                resetSaleDetails();
+
+                return;
+
+            }
+
+
+            const price =
+                parseFloat(
+                    option.dataset.price || "0"
+                );
+
+
+            const stock =
+                parseInt(
+                    option.dataset.stock || "0"
+                );
+
+
+            let quantity =
+                parseInt(
+                    quantityInput.value || "1"
+                );
+
+
+            if (quantity < 1) {
+
+                quantity = 1;
+
+                quantityInput.value = 1;
+
+            }
+
+
+            productPrice.textContent =
+                "₹" + price.toFixed(2);
+
+
+            availableStock.textContent =
+                stock;
+
+
+            selectedQuantity.textContent =
+                quantity;
+
+
+            totalAmount.textContent =
+                "₹" +
+                (price * quantity).toFixed(2);
+
+
+            if (stock <= 0) {
+
+                availableStock.style.color =
+                    "#dc2626";
+
+            } else if (stock <= 10) {
+
+                availableStock.style.color =
+                    "#ea580c";
+
+            } else {
+
+                availableStock.style.color =
+                    "#16a34a";
+
+            }
+
+        }
+
+
+        /*
+        RESET
+        */
+
+        function resetSaleDetails() {
+
+            productPrice.textContent =
+                "₹0.00";
+
+            availableStock.textContent =
+                "0";
+
+            selectedQuantity.textContent =
+                quantityInput.value || "1";
+
+            totalAmount.textContent =
+                "₹0.00";
+
+            availableStock.style.color =
+                "#111827";
+
+        }
+
+
+        /*
+        INITIAL COUNT
+        */
+
+        productCount.textContent =
+            allProducts.length +
+            " products available";
+
+
+        /*
+        FORM VALIDATION
+        */
+
+        document
+            .getElementById("salesForm")
+            .addEventListener(
+                "submit",
+                function(event) {
+
+                    const customer =
+                        document.getElementById(
+                            "customer_id"
+                        ).value;
+
+
+                    const option =
+                        productSelect.options[
+                            productSelect.selectedIndex
+                        ];
+
+
+                    if (!customer) {
+
+                        alert(
+                            "Please select a customer."
+                        );
+
+                        event.preventDefault();
+
+                        return;
+
+                    }
+
+
+                    if (!option || !option.value) {
+
+                        alert(
+                            "Please select a product."
+                        );
+
+                        event.preventDefault();
+
+                        return;
+
+                    }
+
+
+                    const stock =
+                        parseInt(
+                            option.dataset.stock || "0"
+                        );
+
+
+                    const quantity =
+                        parseInt(
+                            quantityInput.value || "0"
+                        );
+
+
+                    if (stock <= 0) {
+
+                        alert(
+                            "This product is out of stock."
+                        );
+
+                        event.preventDefault();
+
+                        return;
+
+                    }
+
+
+                    if (quantity <= 0) {
+
+                        alert(
+                            "Quantity must be greater than 0."
+                        );
+
+                        event.preventDefault();
+
+                        return;
+
+                    }
+
+
+                    if (quantity > stock) {
+
+                        alert(
+                            "Insufficient stock. Available stock: " +
+                            stock
+                        );
+
+                        event.preventDefault();
+
+                        return;
+
+                    }
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>

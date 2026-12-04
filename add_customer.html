@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Customer - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* =====================================
+           ADD CUSTOMER PAGE
+        ===================================== */
+
+        .customer-form-card {
+
+            background: white;
+
+            max-width: 850px;
+
+            margin: 30px auto;
+
+            padding: 35px;
+
+            border-radius: 18px;
+
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+
+        }
+
+
+        .customer-form-card h2 {
+
+            margin: 0 0 8px 0;
+
+            font-size: 26px;
+
+            color: #222;
+
+        }
+
+
+        .customer-form-card .subtitle {
+
+            color: #777;
+
+            margin-bottom: 30px;
+
+        }
+
+
+        /* =====================================
+           FORM GRID
+        ===================================== */
+
+        .form-grid {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 22px;
+
+        }
+
+
+        .form-group {
+
+            display: flex;
+
+            flex-direction: column;
+
+        }
+
+
+        .form-group.full {
+
+            grid-column: 1 / -1;
+
+        }
+
+
+        .form-group label {
+
+            font-weight: 600;
+
+            color: #333;
+
+            margin-bottom: 8px;
+
+            font-size: 15px;
+
+        }
+
+
+        .form-group input,
+        .form-group textarea {
+
+            width: 100%;
+
+            padding: 13px 14px;
+
+            border: 1px solid #d7d7d7;
+
+            border-radius: 9px;
+
+            font-size: 15px;
+
+            box-sizing: border-box;
+
+            outline: none;
+
+            transition: 0.2s;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+        .form-group textarea {
+
+            min-height: 100px;
+
+            resize: vertical;
+
+        }
+
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+
+            border-color: #667eea;
+
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+
+        }
+
+
+        /* =====================================
+           MONEY INPUTS
+        ===================================== */
+
+        .money-box {
+
+            position: relative;
+
+        }
+
+
+        .money-box span {
+
+            position: absolute;
+
+            left: 14px;
+
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            color: #555;
+
+            font-weight: bold;
+
+        }
+
+
+        .money-box input {
+
+            padding-left: 32px;
+
+        }
+
+
+        /* =====================================
+           BUTTONS
+        ===================================== */
+
+        .button-row {
+
+            display: flex;
+
+            gap: 15px;
+
+            margin-top: 30px;
+
+        }
+
+
+        .save-btn {
+
+            flex: 1;
+
+            border: none;
+
+            background: #667eea;
+
+            color: white;
+
+            padding: 14px 20px;
+
+            border-radius: 10px;
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+        }
+
+
+        .save-btn:hover {
+
+            background: #5568d9;
+
+            transform: translateY(-1px);
+
+        }
+
+
+        .back-btn {
+
+            flex: 1;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            text-decoration: none;
+
+            background: #e9ecef;
+
+            color: #333;
+
+            padding: 14px 20px;
+
+            border-radius: 10px;
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            transition: 0.2s;
+
+        }
+
+
+        .back-btn:hover {
+
+            background: #d9dde1;
+
+        }
+
+
+        /* =====================================
+           CUSTOMER INFO BOX
+        ===================================== */
+
+        .info-box {
+
+            background: #f5f7ff;
+
+            border-left: 4px solid #667eea;
+
+            padding: 14px 16px;
+
+            border-radius: 8px;
+
+            margin-bottom: 25px;
+
+            color: #555;
+
+            font-size: 14px;
+
+        }
+
+
+        /* =====================================
+           MOBILE
+        ===================================== */
+
+        @media (max-width: 700px) {
+
+            .form-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+
+            .form-group.full {
+
+                grid-column: auto;
+
+            }
+
+
+            .customer-form-card {
+
+                margin: 20px;
+
+                padding: 25px 20px;
+
+            }
+
+
+            .button-row {
+
+                flex-direction: column;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- =====================================
+         SIDEBAR
+    ===================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            🛒 Smart IMS
+
+        </div>
+
+
+        <nav>
+
+
+            <a href="{{ url_for('dashboard') }}">
+
+                📊 Dashboard
+
+            </a>
+
+
+            <a href="{{ url_for('stock') }}">
+
+                📦 Stock Management
+
+            </a>
+
+
+            <a href="{{ url_for('customers') }}"
+               class="active">
+
+                👥 Customers
+
+            </a>
+
+
+            <a href="{{ url_for('sales') }}">
+
+                💰 Sales
+
+            </a>
+
+
+            <a href="{{ url_for('sales_history') }}">
+
+                🧾 Sales History
+
+            </a>
+
+
+            <a href="{{ url_for('payment_history') }}">
+
+                💳 Payment History
+
+            </a>
+
+
+            <a href="{{ url_for('stock') }}">
+
+                📥 Stock IN / OUT
+
+            </a>
+
+
+            <a href="{{ url_for('stock_history') }}">
+
+                📜 Stock History
+
+            </a>
+
+
+            <a href="#">
+
+                📈 Sales Report
+
+            </a>
+
+
+            <a href="#">
+
+                📋 Stock Report
+
+            </a>
+
+
+            <a href="{{ url_for('excel_management') }}">
+
+                📊 Excel Management
+
+            </a>
+
+
+        </nav>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </aside>
+
+
+
+    <!-- =====================================
+         MAIN CONTENT
+    ===================================== -->
+
+    <main class="main-content">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+
+                    👥 Add Customer
+
+                </h1>
+
+                <p>
+
+                    Add a new customer to your grocery store
+
+                </p>
+
+            </div>
+
+
+            <div class="admin">
+
+                👤 {{ session["username"] }}
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================
+             FORM CARD
+        ===================================== -->
+
+        <div class="customer-form-card">
+
+
+            <h2>
+
+                ➕ Customer Information
+
+            </h2>
+
+
+            <p class="subtitle">
+
+                Enter the customer's details below.
+
+            </p>
+
+
+
+            <div class="info-box">
+
+                💡 Customer details will also be stored in
+                your Excel inventory file.
+
+            </div>
+
+
+
+            <!-- =====================================
+                 FORM
+            ===================================== -->
+
+            <form method="POST">
+
+
+                <div class="form-grid">
+
+
+                    <!-- CUSTOMER NAME -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            👤 Customer Name *
+
+                        </label>
+
+
+                        <input
+
+                            type="text"
+
+                            name="customer_name"
+
+                            placeholder="Enter customer name"
+
+                            required
+
+                        >
+
+                    </div>
+
+
+
+                    <!-- MOBILE -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            📱 Mobile Number
+
+                        </label>
+
+
+                        <input
+
+                            type="tel"
+
+                            name="mobile"
+
+                            placeholder="Enter mobile number"
+
+                            maxlength="15"
+
+                        >
+
+                    </div>
+
+
+
+                    <!-- ADDRESS -->
+
+                    <div class="form-group full">
+
+                        <label>
+
+                            📍 Address
+
+                        </label>
+
+
+                        <textarea
+
+                            name="address"
+
+                            placeholder="Enter customer address"
+
+                        ></textarea>
+
+                    </div>
+
+
+
+                    <!-- TOTAL PURCHASE -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            💰 Total Purchase
+
+                        </label>
+
+
+                        <div class="money-box">
+
+                            <span>₹</span>
+
+
+                            <input
+
+                                type="number"
+
+                                name="total_purchase"
+
+                                value="0"
+
+                                min="0"
+
+                                step="0.01"
+
+                                placeholder="0.00"
+
+                            >
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- DEBIT -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            📕 Debit Amount
+
+                        </label>
+
+
+                        <div class="money-box">
+
+                            <span>₹</span>
+
+
+                            <input
+
+                                type="number"
+
+                                name="debit"
+
+                                value="0"
+
+                                min="0"
+
+                                step="0.01"
+
+                                placeholder="0.00"
+
+                            >
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- CREDIT -->
+
+                    <div class="form-group">
+
+                        <label>
+
+                            📗 Credit Amount
+
+                        </label>
+
+
+                        <div class="money-box">
+
+                            <span>₹</span>
+
+
+                            <input
+
+                                type="number"
+
+                                name="credit"
+
+                                value="0"
+
+                                min="0"
+
+                                step="0.01"
+
+                                placeholder="0.00"
+
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =====================================
+                     BUTTONS
+                ===================================== -->
+
+                <div class="button-row">
+
+
+                    <button
+
+                        type="submit"
+
+                        class="save-btn">
+
+                        💾 Save Customer
+
+                    </button>
+
+
+                    <a
+
+                        href="{{ url_for('customers') }}"
+
+                        class="back-btn">
+
+                        ← Back to Customers
+
+                    </a>
+
+
+                </div>
+
+
+            </form>
+
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Report - Smart IMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        /* ================= SUMMARY ================= */
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .report-card {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            padding: 22px;
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            transition: 0.25s;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 11px 28px rgba(31, 41, 55, 0.10);
+        }
+
+        .report-card .icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+            background: #eef2ff;
+            margin-bottom: 12px;
+        }
+
+        .report-card h3 {
+            margin: 0 0 7px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .report-card h2 {
+            margin: 0;
+            font-size: 26px;
+            color: #111827;
+        }
+
+        /* ================= REPORT BOX ================= */
+
+        .inventory-section {
+            background: #ffffff;
+            border: 1px solid #e8ebf2;
+            border-radius: 18px;
+            box-shadow: 0 7px 22px rgba(31, 41, 55, 0.07);
+            overflow: hidden;
+        }
+
+        .inventory-header {
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .inventory-header h2 {
+            margin: 0;
+            color: #172033;
+            font-size: 21px;
+        }
+
+        .inventory-header p {
+            margin: 5px 0 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        /* ================= DOWNLOAD ================= */
+
+        .download-btn {
+            background: #15803d;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 11px 17px;
+            border-radius: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .download-btn:hover {
+            background: #166534;
+        }
+
+        /* ================= FILTER ================= */
+
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 20px 22px;
+            background: #fafbff;
+            border-bottom: 1px solid #edf0f5;
+            flex-wrap: wrap;
+        }
+
+        .filter-row input,
+        .filter-row select {
+            padding: 11px 13px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #334155;
+            outline: none;
+        }
+
+        .filter-row input {
+            min-width: 250px;
+        }
+
+        .filter-row input:focus,
+        .filter-row select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.10);
+        }
+
+        .filter-btn {
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #ffffff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            opacity: 0.92;
+        }
+
+        .clear-btn {
+            padding: 11px 17px;
+            border: 1px solid #dfe3ec;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #475569;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .clear-btn:hover {
+            background: #f8fafc;
+        }
+
+        /* ================= TABLE ================= */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .stock-table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
+        }
+
+        .stock-table th {
+            background: #20263f;
+            color: #ffffff;
+            padding: 15px 14px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .stock-table td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf0f5;
+            color: #334155;
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        .stock-table tbody tr:hover td {
+            background: #f8f9ff;
+        }
+
+        /* ================= PRODUCT ================= */
+
+        .product-name {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .category-name {
+            color: #475569;
+        }
+
+        .brand-name {
+            color: #64748b;
+        }
+
+        /* ================= ID ================= */
+
+        .product-id {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #eef2ff;
+            color: #4f46e5;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        /* ================= STOCK ================= */
+
+        .stock-number {
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .min-stock {
+            color: #64748b;
+        }
+
+        /* ================= PRICE ================= */
+
+        .price {
+            white-space: nowrap;
+            color: #475569;
+        }
+
+        .selling-price {
+            white-space: nowrap;
+            color: #15803d;
+            font-weight: 700;
+        }
+
+        /* ================= STATUS ================= */
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status.available {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.low {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.out {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* ================= EMPTY ================= */
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 8px;
+            color: #334155;
+        }
+
+        .empty-state p {
+            margin: 0;
+        }
+
+        /* ================= BACK ================= */
+
+        .back-section {
+            padding: 20px 22px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 11px 17px;
+            background: #ffffff;
+            border: 1px solid #dfe3ec;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .back-btn:hover {
+            background: #f8fafc;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .report-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .inventory-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .download-btn {
+                width: 100%;
+                justify-content: center;
+                box-sizing: border-box;
+            }
+
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-row input {
+                min-width: 0;
+            }
+
+            .filter-row input,
+            .filter-row select,
+            .filter-btn,
+            .clear-btn {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+        }
+
+        /* ================= PRINT ================= */
+
+        @media print {
+
+            .sidebar,
+            .topbar,
+            .download-btn,
+            .filter-row,
+            .back-section {
+                display: none !important;
+            }
+
+            .main-content {
+                margin: 0;
+            }
+
+            .report-card,
+            .inventory-section {
+                box-shadow: none;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="dashboard">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            🛒 Smart IMS
+        </div>
+
+
+        <nav>
+
+            <a href="{{ url_for('dashboard') }}">
+                📊 Dashboard
+            </a>
+
+            <a href="{{ url_for('stock') }}">
+                📦 Stock Management
+            </a>
+
+            <a href="{{ url_for('sales') }}">
+                💰 New Sale
+            </a>
+
+            <a href="{{ url_for('customers') }}">
+                👥 Customers
+            </a>
+
+            <a href="{{ url_for('sales_history') }}">
+                🧾 Sales History
+            </a>
+
+            <a href="{{ url_for('payment_history') }}">
+                💳 Payment History
+            </a>
+
+            <a href="{{ url_for('stock_history') }}">
+                📜 Stock History
+            </a>
+
+            <a href="{{ url_for('sales_report') }}">
+                📈 Sales Report
+            </a>
+
+            <a href="{{ url_for('stock_report') }}"
+               class="active">
+                📋 Stock Report
+            </a>
+
+            <a href="{{ url_for('profit_loss') }}">
+                💹 Profit & Loss
+            </a>
+
+            <a href="{{ url_for('excel_management') }}">
+                📊 Excel Management
+            </a>
+
+        </nav>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="logout">
+
+            🚪 Logout
+
+        </a>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>
+                    📋 Stock Report
+                </h1>
+
+                <p>
+                    View and analyze your current grocery inventory.
+                </p>
+
+            </div>
+
+
+            <div class="admin">
+
+                👤 {{ session["username"] }}
+
+            </div>
+
+        </header>
+
+
+        <section class="section">
+
+
+            <!-- ================= SUMMARY ================= -->
+
+            <div class="report-grid">
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        📦
+                    </div>
+
+                    <h3>
+                        Total Products
+                    </h3>
+
+                    <h2>
+                        {{ total_products or 0 }}
+                    </h2>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        ✅
+                    </div>
+
+                    <h3>
+                        Available Products
+                    </h3>
+
+                    <h2>
+                        {{ available_products or 0 }}
+                    </h2>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        ⚠️
+                    </div>
+
+                    <h3>
+                        Low Stock
+                    </h3>
+
+                    <h2>
+                        {{ low_stock or 0 }}
+                    </h2>
+
+                </div>
+
+
+                <div class="report-card">
+
+                    <div class="icon">
+                        ❌
+                    </div>
+
+                    <h3>
+                        Out of Stock
+                    </h3>
+
+                    <h2>
+                        {{ out_of_stock or 0 }}
+                    </h2>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- ================= INVENTORY ================= -->
+
+            <div class="inventory-section">
+
+
+                <div class="inventory-header">
+
+                    <div>
+
+                        <h2>
+                            📦 Inventory Details
+                        </h2>
+
+                        <p>
+                            Current stock, pricing and availability status.
+                        </p>
+
+                    </div>
+
+
+                    <a
+                        class="download-btn"
+                        href="{{ url_for(
+                            'download_stock_report',
+                            search=search,
+                            status=status
+                        ) }}">
+
+                        📥 Download Excel
+
+                    </a>
+
+                </div>
+
+
+                <!-- ================= FILTER ================= -->
+
+                <form
+                    method="GET"
+                    action="{{ url_for('stock_report') }}"
+                    class="filter-row">
+
+
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ search }}"
+                        placeholder="🔍 Search product or category...">
+
+
+                    <select name="status">
+
+
+                        <option value=""
+                            {% if not status %}
+                                selected
+                            {% endif %}>
+
+                            All Stock Status
+
+                        </option>
+
+
+                        <option value="available"
+                            {% if status == "available" %}
+                                selected
+                            {% endif %}>
+
+                            ✅ Available
+
+                        </option>
+
+
+                        <option value="low"
+                            {% if status == "low" %}
+                                selected
+                            {% endif %}>
+
+                            ⚠️ Low Stock
+
+                        </option>
+
+
+                        <option value="out"
+                            {% if status == "out" %}
+                                selected
+                            {% endif %}>
+
+                            ❌ Out of Stock
+
+                        </option>
+
+
+                    </select>
+
+
+                    <button
+                        type="submit"
+                        class="filter-btn">
+
+                        🔍 Apply Filter
+
+                    </button>
+
+
+                    <a
+                        href="{{ url_for('stock_report') }}"
+                        class="clear-btn">
+
+                        ✕ Clear
+
+                    </a>
+
+
+                </form>
+
+
+                <!-- ================= TABLE ================= -->
+
+                {% if products %}
+
+
+                <div class="table-container">
+
+
+                    <table class="stock-table">
+
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    ID
+                                </th>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Brand
+                                </th>
+
+                                <th>
+                                    Current Stock
+                                </th>
+
+                                <th>
+                                    Minimum Stock
+                                </th>
+
+                                <th>
+                                    Purchase Price
+                                </th>
+
+                                <th>
+                                    Selling Price
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                        {% for product in products %}
+
+
+                            <tr>
+
+
+                                <td>
+
+                                    <span class="product-id">
+
+                                        #{{ product["id"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="product-name">
+
+                                        {{ product["product_name"] }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="category-name">
+
+                                        {{ product["category"] or "-" }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="brand-name">
+
+                                        {{ product["brand"] or "-" }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="stock-number">
+
+                                        {{ product["quantity"] or 0 }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="min-stock">
+
+                                        {{ product["min_stock"] or 0 }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="price">
+
+                                        ₹{{ "%.2f"|format(
+                                            product["purchase_price"] or 0
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+                                    <span class="selling-price">
+
+                                        ₹{{ "%.2f"|format(
+                                            product["selling_price"] or 0
+                                        ) }}
+
+                                    </span>
+
+                                </td>
+
+
+                                <td>
+
+
+                                    {% if product["quantity"] <= 0 %}
+
+                                        <span class="status out">
+
+                                            ❌ Out of Stock
+
+                                        </span>
+
+
+                                    {% elif product["quantity"] <= product["min_stock"] %}
+
+                                        <span class="status low">
+
+                                            ⚠️ Low Stock
+
+                                        </span>
+
+
+                                    {% else %}
+
+                                        <span class="status available">
+
+                                            ✅ Available
+
+                                        </span>
+
+                                    {% endif %}
+
+
+                                </td>
+
+
+                            </tr>
+
+
+                        {% endfor %}
+
+
+                        </tbody>
+
+
+                    </table>
+
+
+                </div>
+
+
+                {% else %}
+
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📦
+                    </div>
+
+                    <h3>
+                        No Products Found
+                    </h3>
+
+                    <p>
+                        Try changing your search or stock status filter.
+                    </p>
+
+                </div>
+
+
+                {% endif %}
+
+
+                <!-- ================= BACK ================= -->
+
+                <div class="back-section">
+
+                    <a
+                        href="{{ url_for('dashboard') }}"
+                        class="back-btn">
+
+                        ← Back to Dashboard
+
+                    </a>
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sale Bill</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f8;
+            padding: 40px;
+        }
+
+        .bill {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .line {
+            border-bottom: 1px solid #ddd;
+            padding: 12px 0;
+        }
+
+        .total {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        button, a {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        button {
+            background: #333;
+            color: white;
+        }
+
+        a {
+            background: #eee;
+            color: #111;
+        }
+
+        @media print {
+            button, a {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="bill">
+
+    <h1>🛒 SMART INVENTORY STORE</h1>
+
+    <h2 style="text-align:center;">
+        SALES BILL
+    </h2>
+
+    <div class="line">
+        <strong>Bill No:</strong>
+        {{ sale["id"] }}
+    </div>
+
+    <div class="line">
+        <strong>Date:</strong>
+        {{ sale["sale_date"] }}
+    </div>
+
+    <div class="line">
+        <strong>Customer:</strong>
+        {{ customer["customer_name"] }}
+    </div>
+
+    <div class="line">
+        <strong>Mobile:</strong>
+        {{ customer["mobile"] }}
+    </div>
+
+    <div class="line">
+        <strong>Product:</strong>
+        {{ product["product_name"] }}
+    </div>
+
+    <div class="line">
+        <strong>Quantity:</strong>
+        {{ sale["quantity"] }}
+    </div>
+
+    <div class="line">
+        <strong>Price:</strong>
+        ₹{{ "%.2f"|format(sale["price"]) }}
+    </div>
+
+    <div class="line">
+        <strong>Payment:</strong>
+        {{ sale["payment_type"] }}
+    </div>
+
+    <div class="total">
+        Total: ₹{{ "%.2f"|format(sale["total_amount"]) }}
+    </div>
+
+    <div style="text-align:center;">
+
+        <button onclick="window.print()">
+            🖨️ Print Bill
+        </button>
+
+        <a href="{{ url_for('sales') }}">
+            ➕ New Sale
+        </a>
+
+        <a href="{{ url_for('dashboard') }}">
+            🏠 Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>
